@@ -8,6 +8,7 @@ import 'package:digital_book_connect/widgets/app_widgets.dart';
 import 'package:digital_book_connect/screens/siswa/daftar_siswa_page.dart';
 import 'package:digital_book_connect/screens/catatan/riwayat_catatan_page.dart';
 import 'package:digital_book_connect/screens/notifikasi/notifikasi_page.dart';
+import 'package:digital_book_connect/screens/pengumuman/teacher_announcement_list_screen.dart';
 import 'package:digital_book_connect/screens/profil/profil_page.dart';
 
 import 'package:digital_book_connect/services/session_manager.dart';
@@ -204,10 +205,11 @@ class _GuruDashboardState extends State<_GuruDashboard> {
                       bukaHalaman(context, const DaftarSiswaPage(judul: 'Pilih Siswa', pilihUntukCatatan: true)),
                 ),
                 MenuCard(icon: Icons.history_rounded, label: 'Riwayat Catatan', onTap: () => widget.onKeTab(2)),
+                // Notifikasi tetap tersedia lewat ikon lonceng di header
                 MenuCard(
-                  icon: Icons.notifications_rounded,
-                  label: 'Notifikasi',
-                  onTap: () => bukaHalaman(context, const NotifikasiPage()),
+                  icon: Icons.campaign_rounded,
+                  label: 'Pengumuman',
+                  onTap: () => bukaHalaman(context, const TeacherAnnouncementListScreen()),
                 ),
               ],
             ),

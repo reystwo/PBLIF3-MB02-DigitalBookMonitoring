@@ -36,6 +36,14 @@ class Guru extends Model
     }
 
     /**
+     * Pengumuman yang dibuat guru ini
+     */
+    public function announcements()
+    {
+        return $this->hasMany(Announcement::class, 'teacher_id', 'id_guru');
+    }
+
+    /**
      * Apakah siswa berada di kelas yang diampu guru ini (cek langsung ke database).
      */
     public function bertanggungJawabAtas(Siswa $siswa): bool

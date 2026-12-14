@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\SiswaController as AdminSiswaController;
 use App\Http\Controllers\Api\Guru\CatatanSiswaController as GuruCatatanSiswaController;
 use App\Http\Controllers\Api\Guru\SiswaController as GuruSiswaController;
 use App\Http\Controllers\Api\OrangTua\AnakController as OrangTuaAnakController;
+use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatatanController;
 use App\Http\Controllers\Api\DashboardController;
@@ -32,8 +33,22 @@ Route::get('/health', function () {
 // Autentikasi Publik
 Route::post('/login', [AuthController::class, 'login']);
 
+$pengumumanTidakDitemukan = fn () => response()->json([
+    'success' => false,
+    'message' => 'Pengumuman tidak ditemukan.',
+], 404);
+
+// Lampiran pengumuman lewat URL bertanda tangan berjangka (tanpa Bearer Token), agar
+// gambar dapat dimuat Image.network dan PDF dapat dibuka di browser. URL-nya hanya
+// diberikan API kepada pengguna yang lolos AnnouncementPolicy.
+Route::get('/pengumuman/{announcement}/lampiran', [AnnouncementController::class, 'lampiran'])
+    ->whereNumber('announcement')
+    ->middleware('signed')
+    ->name('pengumuman.lampiran')
+    ->missing($pengumumanTidakDitemukan);
+
 // Rute Terproteksi (Bearer Token Sanctum)
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:sanctum')->group(function () use ($pengumumanTidakDitemukan) {
     // Profil & Sesi
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/user', [AuthController::class, 'me']);
@@ -68,6 +83,26 @@ Route::middleware('auth:sanctum')->group(function () {
             ->whereNumber('siswa')->name('siswa.catatan.index')->missing($siswaTidakDitemukan);
         Route::post('siswa/{siswa}/catatan', [GuruCatatanSiswaController::class, 'store'])
             ->whereNumber('siswa')->name('siswa.catatan.store')->missing($siswaTidakDitemukan);
+    });
+
+    // Pengumuman: Guru & Orang Tua membaca (cakupan dibedakan di controller + Policy),
+    // hanya Guru yang boleh membuat/mengubah/menghapus (pemilik dicek oleh Policy).
+    Route::prefix('pengumuman')->name('pengumuman.')->group(function () use ($pengumumanTidakDitemukan) {
+        Route::middleware('role:guru,orang_tua')->group(function () use ($pengumumanTidakDitemukan) {
+            Route::get('/', [AnnouncementController::class, 'index'])->name('index');
+            Route::get('{announcement}', [AnnouncementController::class, 'show'])
+                ->whereNumber('announcement')->name('show')->missing($pengumumanTidakDitemukan);
+        });
+
+        Route::middleware('role:guru')->group(function () use ($pengumumanTidakDitemukan) {
+            Route::get('kelas', [AnnouncementController::class, 'kelasTujuan'])->name('kelas');
+            Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+            // Multipart dari Flutter dikirim sebagai POST + _method=PUT
+            Route::match(['put', 'patch'], '{announcement}', [AnnouncementController::class, 'update'])
+                ->whereNumber('announcement')->name('update')->missing($pengumumanTidakDitemukan);
+            Route::delete('{announcement}', [AnnouncementController::class, 'destroy'])
+                ->whereNumber('announcement')->name('destroy')->missing($pengumumanTidakDitemukan);
+        });
     });
 
     // Anak (siswa) yang ditautkan pada akun Orang Tua / Wali yang sedang login

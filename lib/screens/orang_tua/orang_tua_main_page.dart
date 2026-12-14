@@ -8,6 +8,7 @@ import 'package:digital_book_connect/widgets/app_widgets.dart';
 import 'package:digital_book_connect/screens/catatan/riwayat_catatan_page.dart';
 import 'package:digital_book_connect/screens/notifikasi/notifikasi_page.dart';
 import 'package:digital_book_connect/screens/orang_tua/profil_anak_page.dart';
+import 'package:digital_book_connect/screens/pengumuman/parent_announcement_list_screen.dart';
 import 'package:digital_book_connect/screens/profil/profil_page.dart';
 
 import 'package:digital_book_connect/services/session_manager.dart';
@@ -296,10 +297,11 @@ class _OrangTuaDashboardState extends State<_OrangTuaDashboard> {
                     const SegeraHadirPage(judul: 'Jadwal & Kegiatan', icon: Icons.calendar_month_rounded),
                   ),
                 ),
+                // Notifikasi tetap tersedia lewat ikon lonceng di header
                 MenuCard(
-                  icon: Icons.notifications_rounded,
-                  label: 'Notifikasi',
-                  onTap: () => bukaHalaman(context, const NotifikasiPage()),
+                  icon: Icons.campaign_rounded,
+                  label: 'Pengumuman',
+                  onTap: () => bukaHalaman(context, const ParentAnnouncementListScreen()),
                 ),
               ],
             ),

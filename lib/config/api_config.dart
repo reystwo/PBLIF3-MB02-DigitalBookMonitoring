@@ -138,5 +138,7 @@ class ApiConfig {
   }
 
   static const Duration timeoutDuration = Duration(seconds: 15);
+  // Unggah lampiran (maks. 5 MB) butuh waktu lebih lama dari request biasa
+  static const Duration uploadTimeoutDuration = Duration(seconds: 60);
   static const Duration quickCheckTimeout = Duration(seconds: 2);
 }

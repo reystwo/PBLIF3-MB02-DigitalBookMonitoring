@@ -33,6 +33,15 @@ class ApiResponse<T> {
   }
 }
 
+/// File yang diunggah lewat [ApiService.multipart].
+class BerkasUnggah {
+  final String field;
+  final String namaFile;
+  final List<int> bytes;
+
+  const BerkasUnggah({required this.field, required this.namaFile, required this.bytes});
+}
+
 class ApiService {
   static Future<Map<String, String>> _headers({bool withAuth = true}) async {
     final headers = <String, String>{
@@ -160,6 +169,36 @@ class ApiService {
     );
   }
 
+  /// Request multipart/form-data (unggah file) dengan dukungan Smart Fallback.
+  /// File dikirim sebagai bytes agar berjalan sama di Android maupun Web.
+  /// Untuk PUT/PATCH gunakan method 'POST' + field `_method`, karena PHP
+  /// tidak membaca body multipart pada request PUT.
+  static Future<ApiResponse<dynamic>> multipart(
+    String endpoint, {
+    String method = 'POST',
+    Map<String, String> fields = const {},
+    List<BerkasUnggah> files = const [],
+    bool withAuth = true,
+  }) async {
+    return _executeWithFallback(
+      (baseUrl) async {
+        // Request multipart hanya bisa dikirim sekali -> dibuat ulang tiap percobaan
+        final request = http.MultipartRequest(method, Uri.parse('$baseUrl$endpoint'));
+        final headers = await _headers(withAuth: withAuth)
+          ..remove('Content-Type'); // boundary diisi otomatis oleh MultipartRequest
+        request.headers.addAll(headers);
+        request.fields.addAll(fields);
+        for (final berkas in files) {
+          request.files.add(http.MultipartFile.fromBytes(berkas.field, berkas.bytes, filename: berkas.namaFile));
+        }
+
+        final streamed = await request.send().timeout(ApiConfig.uploadTimeoutDuration);
+        final response = await http.Response.fromStream(streamed);
+        return _processResponse(response);
+      },
+    );
+  }
+
   /// Wrapper eksekusi request dengan otomatis mencoba fallback URL jika URL pertama gagal
   static Future<ApiResponse<dynamic>> _executeWithFallback(
     Future<ApiResponse<dynamic>> Function(String baseUrl) requestFn,
@@ -213,7 +252,11 @@ class ApiService {
     }
 
     final isSuccess = response.statusCode >= 200 && response.statusCode < 300;
-    String message = 'Terjadi kesalahan';
+    // Body bukan JSON (mis. warning PHP tercetak sebelum JSON): sebutkan status HTTP-nya
+    // agar masalah di server mudah ditelusuri, bukan pesan umum yang menyesatkan.
+    String message = !isSuccess && jsonBody == null && response.body.trim().isNotEmpty
+        ? 'Respons server tidak valid (HTTP ${response.statusCode}). Periksa terminal/log server Laravel.'
+        : 'Terjadi kesalahan';
     Map<String, dynamic>? meta;
     final errors = <String, List<String>>{};
 

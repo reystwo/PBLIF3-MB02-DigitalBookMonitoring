@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Requests\Admin\KelasRequest;
+use App\Models\Announcement;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use Illuminate\Database\QueryException;
@@ -82,11 +83,16 @@ class KelasController extends AdminController
             return $this->conflict("Kelas {$nama} masih memiliki {$jumlahSiswa} siswa. Pindahkan siswa ke kelas lain terlebih dahulu melalui menu Kelola Siswa.");
         }
 
+        // Pengumuman khusus kelas ini ikut terhapus (cascade); file lampirannya dibersihkan setelah berhasil
+        $lampiranPengumuman = $kelas->announcements()->whereNotNull('attachment_path')->pluck('attachment_path');
+
         try {
             $kelas->delete();
         } catch (QueryException) {
             return $this->conflict("Kelas {$nama} tidak dapat dihapus karena masih digunakan oleh data lain.");
         }
+
+        Announcement::hapusFileLampiran($lampiranPengumuman);
 
         return response()->json([
             'success' => true,

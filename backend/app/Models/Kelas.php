@@ -35,4 +35,12 @@ class Kelas extends Model
     {
         return $this->hasMany(Siswa::class, 'id_kelas', 'id_kelas');
     }
+
+    /**
+     * Pengumuman yang ditujukan khusus ke kelas ini
+     */
+    public function announcements()
+    {
+        return $this->hasMany(Announcement::class, 'class_id', 'id_kelas');
+    }
 }

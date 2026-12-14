@@ -39,4 +39,12 @@ class OrangTua extends Model
             'id_siswa'
         )->withPivot('hubungan');
     }
+
+    /**
+     * Pengumuman yang sudah dibaca orang tua ini
+     */
+    public function announcementReads()
+    {
+        return $this->hasMany(AnnouncementRead::class, 'parent_id', 'id_orang_tua');
+    }
 }

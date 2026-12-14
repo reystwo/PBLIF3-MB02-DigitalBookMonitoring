@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Requests\Admin\GuruRequest;
+use App\Models\Announcement;
 use App\Models\Guru;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -119,6 +120,9 @@ class GuruController extends AdminController
             return $tolak;
         }
 
+        // Pengumuman guru ikut terhapus (cascade); file lampirannya dibersihkan setelah berhasil
+        $lampiranPengumuman = $guru->announcements()->whereNotNull('attachment_path')->pluck('attachment_path');
+
         try {
             DB::transaction(function () use ($guru) {
                 $this->catatanUser($guru->id_user)->delete();
@@ -132,6 +136,8 @@ class GuruController extends AdminController
         } catch (QueryException) {
             return $this->conflict("Guru {$nama} tidak dapat dihapus karena masih digunakan oleh data lain.");
         }
+
+        Announcement::hapusFileLampiran($lampiranPengumuman);
 
         return response()->json([
             'success' => true,
