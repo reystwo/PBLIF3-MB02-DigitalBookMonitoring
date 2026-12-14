@@ -84,7 +84,9 @@ class _GuruDashboard extends StatefulWidget {
 }
 
 class _GuruDashboardState extends State<_GuruDashboard> {
-  String _kelasNama = 'Kelas 7A';
+  // Diisi dari /dashboard; jangan pakai nama kelas bawaan agar guru
+  // yang bukan wali 7A tidak melihat kelas yang salah.
+  String _kelasNama = 'Memuat kelas...';
   final _sekolah = 'SMP Negeri 40 Batam';
   // Hanya aktivitas dari server (bukan data dummy)
   List<Aktivitas> _listAktivitas = const [];
@@ -112,8 +114,12 @@ class _GuruDashboardState extends State<_GuruDashboard> {
                 .toList();
           }
         });
+      } else if (mounted) {
+        setState(() => _kelasNama = 'Gagal memuat kelas');
       }
-    } catch (_) {}
+    } catch (_) {
+      if (mounted) setState(() => _kelasNama = 'Gagal memuat kelas');
+    }
   }
 
   // Ringkasan catatan dari /dashboard (catatan_terbaru) untuk daftar aktivitas

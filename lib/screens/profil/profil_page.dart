@@ -39,6 +39,19 @@ class _ProfilPageState extends State<ProfilPage> {
         _peran = user.peranLabel.isNotEmpty ? user.peranLabel : widget.peran;
       });
     }
+
+    // Label peran (mis. "Wali Kelas 7B") di sesi disimpan saat login, jadi bisa
+    // basi kalau admin mengganti wali kelas. Ambil versi terbaru dari /me.
+    try {
+      final res = await AppRepository.getProfile();
+      final terbaru = res.data;
+      if (res.isSuccess && terbaru != null && mounted) {
+        setState(() {
+          if (terbaru.nama.isNotEmpty) _nama = terbaru.nama;
+          if (terbaru.peranLabel.isNotEmpty) _peran = terbaru.peranLabel;
+        });
+      }
+    } catch (_) {}
   }
 
   void _keluar(BuildContext context) {
