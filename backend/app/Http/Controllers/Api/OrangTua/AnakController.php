@@ -46,6 +46,8 @@ class AnakController extends Controller
             'kelas' => $s->kelas?->nama_kelas ?? '',
             'tahun_ajaran' => $s->kelas?->tahun_ajaran ?? '',
             'wali_kelas' => $s->kelas?->waliGuru?->user?->nama ?? '',
+            // Jadwal pelajaran kelas anak (gambar), null bila belum diunggah wali kelas
+            'schedule_image_url' => $s->kelas?->scheduleImageUrl(),
             'hubungan' => $s->pivot?->hubungan ?? 'Wali',
         ];
     }

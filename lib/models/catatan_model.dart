@@ -1,3 +1,4 @@
+import 'package:digital_book_connect/models/perilaku_model.dart';
 import 'package:digital_book_connect/models/siswa_model.dart';
 
 class LampiranModel {
@@ -34,6 +35,11 @@ class CatatanModel {
   final String peranPenulis;
   final bool penulisPerempuan;
   final String kategori;
+  // Sub-kategori perilaku ('baik' / 'skors'); null untuk kategori lain
+  final JenisPerilaku? jenisPerilaku;
+  // Total poin skors (0 bila bukan skors)
+  final int totalPoin;
+  final List<PelanggaranCatatan> pelanggaran;
   final String isi;
   final DateTime tanggal;
   final String tanggalLabel;
@@ -55,6 +61,9 @@ class CatatanModel {
     required this.peranPenulis,
     this.penulisPerempuan = false,
     required this.kategori,
+    this.jenisPerilaku,
+    this.totalPoin = 0,
+    this.pelanggaran = const [],
     required this.isi,
     required this.tanggal,
     required this.tanggalLabel,
@@ -127,6 +136,16 @@ class CatatanModel {
       peranPenulis: json['peran_penulis']?.toString() ?? 'Pengguna',
       penulisPerempuan: json['penulis_perempuan'] == true,
       kategori: json['kategori']?.toString() ?? 'Umum',
+      jenisPerilaku: JenisPerilaku.fromValue(json['behavior_type']?.toString()),
+      totalPoin: json['total_score'] is int
+          ? json['total_score'] as int
+          : int.tryParse(json['total_score']?.toString() ?? '') ?? 0,
+      pelanggaran: json['violations'] is List
+          ? (json['violations'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map(PelanggaranCatatan.fromJson)
+              .toList()
+          : const [],
       isi: json['isi']?.toString() ?? json['isi_catatan']?.toString() ?? '',
       tanggal: parsedDate,
       tanggalLabel: json['tanggal_label']?.toString() ??

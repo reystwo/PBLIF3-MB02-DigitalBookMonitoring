@@ -7,9 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\CatatanPenghubung;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\PerilakuCatatan;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CatatanController extends Controller
 {
@@ -166,7 +168,9 @@ class CatatanController extends Controller
             'id_penerima' => 'nullable|exists:users,id_user',
             'lampiran_nama' => 'nullable|string|max:255',
             'lampiran_ukuran' => 'nullable|string|max:50',
-        ]);
+            // Kategori Perilaku -> behavior_type (baik/skors) -> violation_ids bila skors
+            ...PerilakuCatatan::rules(),
+        ], PerilakuCatatan::messages());
 
         $isiTeks = trim($validated['isi_catatan'] ?? $validated['isi'] ?? '');
         if (empty($isiTeks)) {
@@ -208,17 +212,27 @@ class CatatanController extends Controller
 
         $tanggal = ! empty($validated['tanggal']) ? Carbon::parse($validated['tanggal']) : now();
 
-        $catatan = CatatanPenghubung::create([
-            'id_siswa' => $siswa->id_siswa,
-            'id_pengirim' => $user->id_user,
-            'id_penerima' => $idPenerima,
-            'kategori' => $validated['kategori'] ?? 'Umum',
-            'tanggal' => $tanggal,
-            'isi_catatan' => $isiTeks,
-            'status_dibaca' => 'belum_dibaca',
-            'lampiran_nama' => $validated['lampiran_nama'] ?? null,
-            'lampiran_ukuran' => $validated['lampiran_ukuran'] ?? null,
-        ]);
+        // Sub-kategori perilaku & total poin skors dihitung server dari master pelanggaran
+        $perilaku = PerilakuCatatan::dariInput($validated);
+
+        $catatan = DB::transaction(function () use ($siswa, $user, $idPenerima, $validated, $tanggal, $isiTeks, $perilaku) {
+            $catatan = CatatanPenghubung::create([
+                'id_siswa' => $siswa->id_siswa,
+                'id_pengirim' => $user->id_user,
+                'id_penerima' => $idPenerima,
+                'kategori' => $validated['kategori'] ?? 'Umum',
+                ...$perilaku->atribut(),
+                'tanggal' => $tanggal,
+                'isi_catatan' => $isiTeks,
+                'status_dibaca' => 'belum_dibaca',
+                'lampiran_nama' => $validated['lampiran_nama'] ?? null,
+                'lampiran_ukuran' => $validated['lampiran_ukuran'] ?? null,
+            ]);
+
+            $perilaku->lampirkanKe($catatan);
+
+            return $catatan;
+        });
 
         $catatan->load(self::RELASI_CATATAN);
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:digital_book_connect/main.dart';
 import 'package:digital_book_connect/data/dummy_data.dart';
+import 'package:digital_book_connect/models/perilaku_model.dart';
 import 'package:digital_book_connect/widgets/app_widgets.dart';
 import 'package:digital_book_connect/screens/catatan/detail_catatan_page.dart';
 import 'package:digital_book_connect/services/app_repository.dart';
@@ -121,9 +122,11 @@ class CatatanTile extends StatelessWidget {
       subjudul: tampilkanSiswa
           ? '${catatan.siswa.nama} · ${catatan.isi}'
           : '$awalan: ${catatan.isi}',
-      keterangan: catatan.jumlahBalasan > 0
-          ? '${formatTanggal(catatan.tanggal)} · ${catatan.jumlahBalasan} balasan'
-          : formatTanggal(catatan.tanggal),
+      keterangan: [
+        formatTanggal(catatan.tanggal),
+        if (catatan.jumlahBalasan > 0) '${catatan.jumlahBalasan} balasan',
+        if (catatan.jenisPerilaku != null) labelPerilaku(catatan.jenisPerilaku!, catatan.totalPoin),
+      ].join(' · '),
       onTap: () async {
         await Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => DetailCatatanPage(catatan: catatan)),

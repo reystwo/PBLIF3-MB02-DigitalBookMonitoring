@@ -11,6 +11,7 @@ import 'package:digital_book_connect/models/guru_models.dart';
 import 'package:digital_book_connect/services/api_service.dart';
 import 'package:digital_book_connect/services/guru_repository.dart';
 import 'package:digital_book_connect/widgets/app_widgets.dart';
+import 'package:digital_book_connect/widgets/perilaku_widgets.dart';
 import 'package:digital_book_connect/screens/admin/admin_widgets.dart';
 import 'package:digital_book_connect/screens/catatan/detail_catatan_page.dart';
 import 'package:digital_book_connect/screens/catatan/tambah_catatan_page.dart';
@@ -245,7 +246,8 @@ class _DetailSiswaGuruPageState extends State<DetailSiswaGuruPage> {
   }
 }
 
-/// Kartu satu catatan pada riwayat: pembuat, kategori, isi, dan waktu pembuatan.
+/// Kartu satu catatan pada riwayat: pembuat, kategori, status perilaku (Baik / Skors +
+/// rincian poin), isi, dan waktu pembuatan.
 /// Isi ditampilkan dengan widget Text sehingga selalu diperlakukan sebagai teks biasa.
 class KartuRiwayatCatatan extends StatelessWidget {
   final CatatanModel catatan;
@@ -299,6 +301,14 @@ class KartuRiwayatCatatan extends StatelessWidget {
                   ),
                 ],
               ),
+              if (catatan.jenisPerilaku != null) ...[
+                const SizedBox(height: 10),
+                InfoPerilakuCatatan(
+                  jenis: catatan.jenisPerilaku,
+                  totalPoin: catatan.totalPoin,
+                  pelanggaran: catatan.pelanggaran,
+                ),
+              ],
               const SizedBox(height: 10),
               Text(catatan.isi, style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.textDark)),
               const SizedBox(height: 10),

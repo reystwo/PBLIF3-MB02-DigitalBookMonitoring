@@ -20,6 +20,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Master pelanggaran untuk catatan Perilaku -> Skors
+        $this->call(ViolationTypeSeeder::class);
+
         $defaultPassword = Hash::make('password123');
 
         // ==========================================
@@ -275,6 +278,7 @@ class DatabaseSeeder extends Seeder
             'id_pengirim' => $userGuruAhmad->id_user,
             'id_penerima' => $ortuMap['siti']['user']->id_user,
             'kategori' => 'Perilaku',
+            'behavior_type' => CatatanPenghubung::PERILAKU_BAIK,
             'tanggal' => Carbon::create(2025, 9, 8, 8, 24, 0),
             'isi_catatan' => 'Siti aktif bertanya di kelas dan membantu teman-temannya. Pertahankan!',
             'status_dibaca' => 'belum_dibaca',

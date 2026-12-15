@@ -5,6 +5,7 @@ namespace App\Http\Requests\Guru;
 use App\Http\Controllers\Api\Guru\GuruController;
 use App\Models\CatatanPenghubung;
 use App\Models\Siswa;
+use App\Services\PerilakuCatatan;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -52,6 +53,8 @@ class CatatanSiswaRequest extends FormRequest
             'tanggal' => ['nullable', 'date'],
             'lampiran_nama' => ['nullable', 'string', 'max:255'],
             'lampiran_ukuran' => ['nullable', 'string', 'max:50'],
+            // Kategori Perilaku -> behavior_type (baik/skors) -> violation_ids bila skors
+            ...PerilakuCatatan::rules(),
         ];
     }
 
@@ -65,6 +68,7 @@ class CatatanSiswaRequest extends FormRequest
             'tanggal.date' => 'Format tanggal tidak valid.',
             'lampiran_nama.max' => 'Nama lampiran maksimal :max karakter.',
             'lampiran_ukuran.max' => 'Ukuran lampiran maksimal :max karakter.',
+            ...PerilakuCatatan::messages(),
         ];
     }
 

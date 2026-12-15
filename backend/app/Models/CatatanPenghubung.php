@@ -19,6 +19,18 @@ class CatatanPenghubung extends Model
     /** Kategori yang tersedia di form catatan; 'Umum' adalah nilai bawaan tabel. */
     public const KATEGORI = ['Akademik', 'Perilaku', 'Kesehatan', 'Kegiatan', 'Lainnya', 'Umum'];
 
+    /** Kategori yang wajib memiliki sub-kategori perilaku (behavior_type). */
+    public const KATEGORI_PERILAKU = 'Perilaku';
+
+    public const PERILAKU_BAIK = 'baik';
+
+    public const PERILAKU_SKORS = 'skors';
+
+    public const JENIS_PERILAKU = [self::PERILAKU_BAIK, self::PERILAKU_SKORS];
+
+    /** Batas jumlah pelanggaran dalam satu catatan skors. */
+    public const MAKS_PELANGGARAN = 20;
+
     protected $fillable = [
         'parent_id',
         'id_siswa',
@@ -28,6 +40,8 @@ class CatatanPenghubung extends Model
         'tanggal',
         'status_dibaca',
         'kategori',
+        'behavior_type',
+        'total_score',
         'lampiran_nama',
         'lampiran_ukuran',
     ];
@@ -40,10 +54,27 @@ class CatatanPenghubung extends Model
             'id_siswa' => 'integer',
             'id_pengirim' => 'integer',
             'id_penerima' => 'integer',
+            'total_score' => 'integer',
             'tanggal' => 'datetime',
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Pelanggaran yang dicatat pada catatan skors, urut sesuai saat dipilih.
+     * Poin diambil dari pivot points_recorded (nilai saat catatan dibuat).
+     */
+    public function violations()
+    {
+        return $this->belongsToMany(
+            ViolationType::class,
+            'student_note_violations',
+            'student_note_id',
+            'violation_type_id',
+        )->using(StudentNoteViolation::class)
+            ->withPivot('id', 'points_recorded')
+            ->orderBy('student_note_violations.id');
     }
 
     /**

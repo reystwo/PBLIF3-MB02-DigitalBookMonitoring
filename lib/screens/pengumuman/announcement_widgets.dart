@@ -10,6 +10,7 @@ import 'package:digital_book_connect/models/announcement_model.dart';
 import 'package:digital_book_connect/screens/admin/admin_widgets.dart';
 import 'package:digital_book_connect/state/announcement_list_controller.dart';
 import 'package:digital_book_connect/widgets/app_widgets.dart';
+import 'package:digital_book_connect/widgets/pratinjau_gambar_page.dart';
 
 /// Pembuka URL lampiran; dapat diganti saat pengujian.
 typedef BukaUrl = Future<bool> Function(Uri url);
@@ -375,32 +376,16 @@ class _PratinjauGambarPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(attachment.name, style: const TextStyle(fontSize: 15)),
-        actions: [
-          IconButton(
-            tooltip: 'Unduh',
-            icon: const Icon(Icons.download_rounded),
-            onPressed: () => bukaLampiran(context, attachment.downloadUrl),
-          ),
-        ],
-      ),
-      body: Center(
-        child: InteractiveViewer(
-          maxScale: 5,
-          child: Image.network(
-            attachment.url,
-            errorBuilder: (context, error, stack) => const Text(
-              'Gambar gagal dimuat.',
-              style: TextStyle(color: Colors.white70),
-            ),
-          ),
+    return PratinjauGambarPage(
+      url: attachment.url,
+      judul: attachment.name,
+      actions: [
+        IconButton(
+          tooltip: 'Unduh',
+          icon: const Icon(Icons.download_rounded),
+          onPressed: () => bukaLampiran(context, attachment.downloadUrl),
         ),
-      ),
+      ],
     );
   }
 }

@@ -34,10 +34,15 @@ class GuruRepository {
     DateTime? tanggal,
     String? lampiranNama,
     String? lampiranUkuran,
+    String? behaviorType,
+    List<int>? violationIds,
   }) async {
     final res = await ApiService.post('/guru/siswa/$idSiswa/catatan', body: {
       'isi_catatan': isi,
       if (kategori != null && kategori.isNotEmpty) 'kategori': kategori,
+      // Sub-kategori Perilaku (baik/skors) + pelanggaran bila skors; total poin dihitung server
+      if (behaviorType != null && behaviorType.isNotEmpty) 'behavior_type': behaviorType,
+      if (violationIds != null && violationIds.isNotEmpty) 'violation_ids': violationIds,
       if (tanggal != null) 'tanggal': tanggal.toIso8601String(),
       if (lampiranNama != null && lampiranNama.isNotEmpty) 'lampiran_nama': lampiranNama,
       if (lampiranUkuran != null && lampiranUkuran.isNotEmpty) 'lampiran_ukuran': lampiranUkuran,

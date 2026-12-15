@@ -19,6 +19,8 @@ class AnakOrangTua {
   final String waliKelas;
   // Hubungan akun orang tua dengan anak: Ayah / Ibu / Wali
   final String hubungan;
+  // URL gambar jadwal pelajaran kelas anak; null bila belum diunggah wali kelas
+  final String? scheduleImageUrl;
 
   const AnakOrangTua({
     required this.idSiswa,
@@ -30,11 +32,13 @@ class AnakOrangTua {
     this.tahunAjaran = '',
     this.waliKelas = '',
     this.hubungan = '',
+    this.scheduleImageUrl,
   });
 
   factory AnakOrangTua.fromJson(Map<String, dynamic> json) {
     final jk = _str(json['jenis_kelamin']).toUpperCase();
     final perempuan = json['perempuan'] is bool ? json['perempuan'] as bool : jk == 'P';
+    final jadwal = json['schedule_image_url']?.toString();
 
     return AnakOrangTua(
       idSiswa: _int(json['id_siswa']),
@@ -46,6 +50,7 @@ class AnakOrangTua {
       tahunAjaran: _str(json['tahun_ajaran']),
       waliKelas: _str(json['wali_kelas']),
       hubungan: _str(json['hubungan']),
+      scheduleImageUrl: (jadwal == null || jadwal.isEmpty) ? null : jadwal,
     );
   }
 

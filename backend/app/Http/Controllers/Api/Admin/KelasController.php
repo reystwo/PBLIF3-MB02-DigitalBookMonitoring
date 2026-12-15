@@ -85,6 +85,7 @@ class KelasController extends AdminController
 
         // Pengumuman khusus kelas ini ikut terhapus (cascade); file lampirannya dibersihkan setelah berhasil
         $lampiranPengumuman = $kelas->announcements()->whereNotNull('attachment_path')->pluck('attachment_path');
+        $gambarJadwal = $kelas->schedule_image_path;
 
         try {
             $kelas->delete();
@@ -93,6 +94,7 @@ class KelasController extends AdminController
         }
 
         Announcement::hapusFileLampiran($lampiranPengumuman);
+        Kelas::hapusFileJadwal([$gambarJadwal]);
 
         return response()->json([
             'success' => true,

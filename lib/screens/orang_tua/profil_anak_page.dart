@@ -8,6 +8,7 @@ import 'package:digital_book_connect/models/orang_tua_models.dart';
 import 'package:digital_book_connect/services/api_service.dart';
 import 'package:digital_book_connect/services/orang_tua_repository.dart';
 import 'package:digital_book_connect/widgets/app_widgets.dart';
+import 'package:digital_book_connect/widgets/jadwal_pelajaran_card.dart';
 import 'package:digital_book_connect/screens/admin/admin_widgets.dart';
 
 typedef MuatAnak = Future<ApiResponse<List<AnakOrangTua>>> Function();
@@ -153,6 +154,15 @@ class _KartuAnak extends StatelessWidget {
             InfoBaris('Hubungan Anda', anak.hubungan),
           ],
         ),
+        // Jadwal pelajaran kelas anak (hanya lihat; diunggah oleh wali kelas)
+        if (anak.kelas.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          JadwalPelajaranCard(
+            key: Key('jadwal-anak-${anak.idSiswa}'),
+            namaKelas: anak.kelas,
+            imageUrl: anak.scheduleImageUrl,
+          ),
+        ],
       ],
     );
   }

@@ -33,6 +33,28 @@ class ApiResponse<T> {
   }
 }
 
+/// Pesan gagal yang ramah untuk status HTTP umum; pesan server dipakai bila ada.
+/// [terlaluBesar] dipakai untuk 413 (body melebihi batas upload server).
+String pesanGagalRamah(
+  ApiResponse<dynamic> res, {
+  String terlaluBesar = 'Ukuran file terlalu besar untuk server.',
+}) {
+  final adaPesanServer = res.message.isNotEmpty && res.message != 'Terjadi kesalahan';
+  switch (res.statusCode) {
+    case 401:
+      return 'Sesi Anda berakhir. Silakan masuk kembali.';
+    case 413:
+      return terlaluBesar;
+    case 403:
+    case 404:
+    case 422:
+      return adaPesanServer ? res.message : 'Permintaan tidak dapat diproses.';
+    default:
+      if (res.statusCode >= 500) return 'Terjadi kesalahan di server. Silakan coba lagi.';
+      return adaPesanServer ? res.message : 'Terjadi kesalahan. Silakan coba lagi.';
+  }
+}
+
 /// File yang diunggah lewat [ApiService.multipart].
 class BerkasUnggah {
   final String field;

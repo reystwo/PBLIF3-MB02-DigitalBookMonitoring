@@ -243,7 +243,7 @@ void main() {
 
     testWidgets('menolak isi kosong atau hanya spasi tanpa mengirim request', (tester) async {
       var dipanggil = 0;
-      await bukaForm(tester, ({required idSiswa, required isi, kategori, tanggal, lampiranNama, lampiranUkuran}) async {
+      await bukaForm(tester, ({required idSiswa, required isi, kategori, tanggal, lampiranNama, lampiranUkuran, behaviorType, violationIds}) async {
         dipanggil++;
         return const ApiResponse(success: true, message: 'ok', statusCode: 201);
       });
@@ -258,7 +258,7 @@ void main() {
     });
 
     testWidgets('validasi server ditampilkan dan input dipertahankan', (tester) async {
-      await bukaForm(tester, ({required idSiswa, required isi, kategori, tanggal, lampiranNama, lampiranUkuran}) async {
+      await bukaForm(tester, ({required idSiswa, required isi, kategori, tanggal, lampiranNama, lampiranUkuran, behaviorType, violationIds}) async {
         return const ApiResponse(
           success: false,
           message: 'Isi catatan maksimal 500 karakter.',
@@ -282,7 +282,7 @@ void main() {
       int? idDikirim;
       String? isiDikirim;
       final hasil = await bukaForm(tester, (
-          {required idSiswa, required isi, kategori, tanggal, lampiranNama, lampiranUkuran}) async {
+          {required idSiswa, required isi, kategori, tanggal, lampiranNama, lampiranUkuran, behaviorType, violationIds}) async {
         idDikirim = idSiswa;
         isiDikirim = isi;
         return ApiResponse(

@@ -14,7 +14,7 @@ trait FormatCatatan
     /**
      * Relasi yang dibutuhkan formatCatatanItem() agar tidak terjadi N+1 query.
      */
-    protected const RELASI_CATATAN = ['siswa.kelas', 'pengirim.guru.kelasWali', 'pengirim.orangTua', 'penerima'];
+    protected const RELASI_CATATAN = ['siswa.kelas', 'pengirim.guru.kelasWali', 'pengirim.orangTua', 'penerima', 'violations'];
 
     /**
      * Nama-nama bulan Indonesia untuk format label tanggal.
@@ -58,6 +58,16 @@ trait FormatCatatan
             'peran_penulis' => $peranPenulis,
             'penulis_perempuan' => false,
             'kategori' => $c->kategori ?? 'Umum',
+            // Sub-kategori perilaku: 'baik' / 'skors' (null untuk kategori lain)
+            'behavior_type' => $c->behavior_type,
+            'total_score' => (int) ($c->total_score ?? 0),
+            'violations' => $c->relationLoaded('violations')
+                ? $c->violations->map(fn ($v) => [
+                    'id' => $v->id,
+                    'name' => $v->name,
+                    'points' => (int) $v->pivot->points_recorded,
+                ])->values()->all()
+                : [],
             'isi_catatan' => $c->isi_catatan,
             'isi' => $c->isi_catatan,
             'tanggal' => $tglStr,

@@ -4,6 +4,7 @@
 
 import 'package:digital_book_connect/models/siswa_model.dart';
 import 'package:digital_book_connect/models/catatan_model.dart';
+import 'package:digital_book_connect/models/perilaku_model.dart';
 
 class Siswa {
   final int? idSiswa;
@@ -69,6 +70,10 @@ class Catatan {
   final bool penulisPerempuan;
   final Siswa siswa;
   final String kategori;
+  // Sub-kategori perilaku ('Baik' / 'Skors') beserta rincian poin skors
+  final JenisPerilaku? jenisPerilaku;
+  final int totalPoin;
+  final List<PelanggaranCatatan> pelanggaran;
   final DateTime tanggal;
   final String isi;
   final Lampiran? lampiran;
@@ -85,6 +90,9 @@ class Catatan {
     required this.kategori,
     required this.tanggal,
     required this.isi,
+    this.jenisPerilaku,
+    this.totalPoin = 0,
+    this.pelanggaran = const [],
     this.penulisPerempuan = false,
     this.lampiran,
     this.jumlahBalasan = 0,
@@ -102,6 +110,9 @@ class Catatan {
       penulisPerempuan: model.penulisPerempuan,
       siswa: Siswa.fromModel(model.siswa),
       kategori: model.kategori,
+      jenisPerilaku: model.jenisPerilaku,
+      totalPoin: model.totalPoin,
+      pelanggaran: model.pelanggaran,
       tanggal: model.tanggal,
       isi: model.isi,
       lampiran: model.lampiran != null
@@ -130,6 +141,9 @@ class Catatan {
       penulisPerempuan: penulisPerempuan,
       siswa: siswa,
       kategori: kategori,
+      jenisPerilaku: jenisPerilaku,
+      totalPoin: totalPoin,
+      pelanggaran: pelanggaran,
       tanggal: tanggal,
       isi: isi,
       lampiran: lampiran,

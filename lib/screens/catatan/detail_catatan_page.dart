@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:digital_book_connect/main.dart';
 import 'package:digital_book_connect/data/dummy_data.dart';
 import 'package:digital_book_connect/models/catatan_model.dart';
+import 'package:digital_book_connect/models/perilaku_model.dart';
 import 'package:digital_book_connect/widgets/app_widgets.dart';
+import 'package:digital_book_connect/widgets/perilaku_widgets.dart';
 import 'package:digital_book_connect/services/api_service.dart';
 import 'package:digital_book_connect/services/app_repository.dart';
 import 'package:digital_book_connect/services/session_manager.dart';
@@ -192,6 +194,17 @@ class _DetailCatatanPageState extends State<DetailCatatanPage> {
                     ),
                   ),
                 ),
+                // Sub-kategori perilaku: Baik / Skors + rincian poin pelanggaran
+                if (catatan.jenisPerilaku != null) ...[
+                  const SizedBox(height: 10),
+                  BadgePerilaku(jenis: catatan.jenisPerilaku!, totalPoin: catatan.totalPoin),
+                ],
+                if (catatan.jenisPerilaku == JenisPerilaku.skors && catatan.pelanggaran.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  const _Judul('Rincian Pelanggaran'),
+                  const SizedBox(height: 6),
+                  RincianPelanggaran(pelanggaran: catatan.pelanggaran),
+                ],
                 const SizedBox(height: 20),
                 const _Judul('Isi Catatan'),
                 const SizedBox(height: 8),

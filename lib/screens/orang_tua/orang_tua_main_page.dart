@@ -210,10 +210,12 @@ class _OrangTuaDashboardState extends State<_OrangTuaDashboard> {
 
     return Material(
       key: const Key('kartu-anak-dashboard'),
-      color: AppColors.primaryLight.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(14),
+      color: AppColors.primary,
+      shape: kartuShape,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        splashColor: splashDiAtasPrimary,
+        highlightColor: highlightDiAtasPrimary,
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -230,7 +232,7 @@ class _OrangTuaDashboardState extends State<_OrangTuaDashboard> {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
+                        color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -238,12 +240,12 @@ class _OrangTuaDashboardState extends State<_OrangTuaDashboard> {
                       subjudul,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textGrey),
+                      style: const TextStyle(fontSize: 13, color: AppColors.textOnPrimaryMuted),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textDark),
+              const Icon(Icons.chevron_right_rounded, color: Colors.white),
             ],
           ),
         ),

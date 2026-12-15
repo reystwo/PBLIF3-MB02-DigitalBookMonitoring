@@ -13,6 +13,13 @@ BoxDecoration kartuDecoration({Color color = Colors.white}) {
   );
 }
 
+// --- BENTUK KARTU DASHBOARD (sudut membulat, tanpa garis tepi) ---
+const kartuShape = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)));
+
+// Efek sentuh untuk kartu hijau tua (InkWell di atas AppColors.primary)
+const splashDiAtasPrimary = Color(0x33FFFFFF); // putih 20%
+const highlightDiAtasPrimary = Color(0x1AFFFFFF); // putih 10%
+
 // --- AVATAR BULAT (pengganti foto profil) ---
 class AppAvatar extends StatelessWidget {
   final double radius;
@@ -94,7 +101,7 @@ class SalamHeader extends StatelessWidget {
           onTap: onProfil,
           child: const CircleAvatar(
             radius: 20,
-            backgroundColor: AppColors.primaryLight,
+            backgroundColor: AppColors.primarySoft,
             child: Icon(Icons.person_rounded, color: AppColors.primary),
           ),
         ),
@@ -152,25 +159,27 @@ class MenuCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.primaryLight.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(14),
+      color: AppColors.primary,
+      shape: kartuShape,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        splashColor: splashDiAtasPrimary,
+        highlightColor: highlightDiAtasPrimary,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 30, color: AppColors.primary),
+              Icon(icon, size: 30, color: Colors.white),
               const SizedBox(height: 10),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textDark,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
             ],
@@ -181,22 +190,42 @@ class MenuCard extends StatelessWidget {
   }
 }
 
-// Grid 2 kolom berisi MenuCard
+// Grid 2 kolom berisi MenuCard. Tinggi kartu minimal lebar/1,55 (tampilan biasa),
+// tetapi ikut bertambah bila label perlu ruang lebih - mis. ukuran huruf HP
+// diperbesar - sehingga isi kartu tidak pernah terpotong. Kartu sebaris sama tinggi.
 class MenuGrid extends StatelessWidget {
   final List<MenuCard> items;
 
   const MenuGrid({super.key, required this.items});
 
+  static const _jarak = 12.0;
+  static const _rasio = 1.55;
+
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.55,
-      children: items,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tinggiMin = (constraints.maxWidth - _jarak) / 2 / _rasio;
+        Widget sel(int i) => Expanded(
+          child: i < items.length
+              ? ConstrainedBox(constraints: BoxConstraints(minHeight: tinggiMin), child: items[i])
+              : const SizedBox.shrink(),
+        );
+
+        return Column(
+          children: [
+            for (var i = 0; i < items.length; i += 2) ...[
+              if (i > 0) const SizedBox(height: _jarak),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [sel(i), const SizedBox(width: _jarak), sel(i + 1)],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -484,4 +513,33 @@ class SegeraHadirPage extends StatelessWidget {
 
 void bukaHalaman(BuildContext context, Widget halaman) {
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => halaman));
+}
+
+// --- GARIS TEPI PUTUS-PUTUS (kotak unggah / placeholder kosong) ---
+class GarisPutusPainter extends CustomPainter {
+  final Color color;
+  final double radius;
+
+  const GarisPutusPainter({this.color = const Color(0x805E6B64), this.radius = 10});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final rrect = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
+    final path = Path()..addRRect(rrect);
+    for (final metric in path.computeMetrics()) {
+      double jarak = 0;
+      while (jarak < metric.length) {
+        canvas.drawPath(metric.extractPath(jarak, jarak + 6), paint);
+        jarak += 10;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant GarisPutusPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }

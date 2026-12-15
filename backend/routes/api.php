@@ -11,7 +11,9 @@ use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatatanController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\KelasController;
 use App\Http\Controllers\Api\SiswaController;
+use App\Http\Controllers\Api\ViolationTypeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -47,8 +49,21 @@ Route::get('/pengumuman/{announcement}/lampiran', [AnnouncementController::class
     ->name('pengumuman.lampiran')
     ->missing($pengumumanTidakDitemukan);
 
+$kelasTidakDitemukan = fn () => response()->json([
+    'success' => false,
+    'message' => 'Data kelas tidak ditemukan.',
+], 404);
+
+// Gambar jadwal pelajaran kelas (tanpa Bearer Token agar dapat dimuat Image.network).
+// Nama file acak hasil unggahan wajib cocok, sehingga URL tidak dapat ditebak.
+Route::get('/classes/{kelas}/schedule-image/{filename}', [KelasController::class, 'gambarJadwal'])
+    ->whereNumber('kelas')
+    ->where('filename', '[A-Za-z0-9]{1,100}\.(jpg|jpeg|png)')
+    ->name('classes.schedule-image.show')
+    ->missing($kelasTidakDitemukan);
+
 // Rute Terproteksi (Bearer Token Sanctum)
-Route::middleware('auth:sanctum')->group(function () use ($pengumumanTidakDitemukan) {
+Route::middleware('auth:sanctum')->group(function () use ($pengumumanTidakDitemukan, $kelasTidakDitemukan) {
     // Profil & Sesi
     Route::get('/me', [AuthController::class, 'me']);
     Route::get('/user', [AuthController::class, 'me']);
@@ -61,6 +76,20 @@ Route::middleware('auth:sanctum')->group(function () use ($pengumumanTidakDitemu
     // Kelas & Siswa
     Route::get('/kelas', [SiswaController::class, 'kelasList']);
     Route::get('/siswa', [SiswaController::class, 'index']);
+
+    // Detail kelas + jadwal pelajaran berbasis gambar. Cakupan dicek KelasPolicy:
+    // wali kelas (lihat & ganti jadwal), orang tua siswa di kelas tsb (lihat saja).
+    Route::prefix('classes')->name('classes.')->group(function () use ($kelasTidakDitemukan) {
+        Route::get('{kelas}', [KelasController::class, 'show'])
+            ->middleware('role:guru,orang_tua')
+            ->whereNumber('kelas')->name('show')->missing($kelasTidakDitemukan);
+        Route::post('{kelas}/schedule-image', [KelasController::class, 'unggahJadwal'])
+            ->middleware('role:guru')
+            ->whereNumber('kelas')->name('schedule-image.store')->missing($kelasTidakDitemukan);
+    });
+
+    // Master jenis pelanggaran (form catatan Perilaku -> Skors)
+    Route::get('/violation-types', [ViolationTypeController::class, 'index'])->name('violation-types.index');
 
     // Catatan Penghubung
     Route::get('/catatan', [CatatanController::class, 'index']);

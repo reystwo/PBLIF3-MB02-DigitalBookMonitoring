@@ -179,7 +179,8 @@ class _AdminDashboardState extends State<_AdminDashboard> {
             // Status sistem
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: kartuDecoration(color: AppColors.primaryLight.withValues(alpha: 0.6)),
+              // Kartu informasi (bukan tombol): hijau muda agar tidak dikira tombol menu
+              decoration: const ShapeDecoration(color: AppColors.primarySoft, shape: kartuShape),
               child: Row(
                 children: [
                   const CircleAvatar(
@@ -203,7 +204,7 @@ class _AdminDashboardState extends State<_AdminDashboard> {
                         const SizedBox(height: 2),
                         Text(
                           _keteranganStatus,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                          style: const TextStyle(fontSize: 12, color: AppColors.textOnSoft),
                         ),
                       ],
                     ),

@@ -222,12 +222,15 @@ class GuruSiswaCatatanApiTest extends TestCase
 
         $res = $this->sebagai('guru')->postJson("/api/guru/siswa/{$siswa->id_siswa}/catatan", [
             'kategori' => 'Perilaku',
+            'behavior_type' => 'baik',
             'isi_catatan' => '  Budi membantu merapikan kelas hari ini.  ',
         ]);
 
         $res->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('message', 'Catatan untuk Budi Santoso berhasil disimpan')
+            ->assertJsonPath('data.behavior_type', 'baik')
+            ->assertJsonPath('data.total_score', 0)
             ->assertJsonPath('data.isi_catatan', 'Budi membantu merapikan kelas hari ini.')
             ->assertJsonPath('data.penulis', 'Bapak Ahmad')
             ->assertJsonPath('data.id_pengirim', $idGuru)

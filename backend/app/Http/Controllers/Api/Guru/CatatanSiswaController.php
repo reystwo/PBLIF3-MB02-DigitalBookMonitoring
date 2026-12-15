@@ -6,9 +6,11 @@ use App\Http\Controllers\Api\Concerns\FormatCatatan;
 use App\Http\Requests\Guru\CatatanSiswaRequest;
 use App\Models\CatatanPenghubung;
 use App\Models\Siswa;
+use App\Services\PerilakuCatatan;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Riwayat & tambah catatan untuk siswa yang menjadi tanggung jawab Guru.
@@ -53,17 +55,27 @@ class CatatanSiswaController extends GuruController
         $siswa->loadMissing('orangTua');
         $idPenerima = $siswa->orangTua->first()?->id_user ?? $user->id_user;
 
-        $catatan = CatatanPenghubung::create([
-            'id_siswa' => $siswa->id_siswa,
-            'id_pengirim' => $user->id_user,
-            'id_penerima' => $idPenerima,
-            'kategori' => $data['kategori'] ?? 'Umum',
-            'tanggal' => ! empty($data['tanggal']) ? Carbon::parse($data['tanggal']) : now(),
-            'isi_catatan' => $data['isi_catatan'],
-            'status_dibaca' => 'belum_dibaca',
-            'lampiran_nama' => $data['lampiran_nama'] ?? null,
-            'lampiran_ukuran' => $data['lampiran_ukuran'] ?? null,
-        ]);
+        // Sub-kategori perilaku & total poin skors dihitung server dari master pelanggaran
+        $perilaku = PerilakuCatatan::dariInput($data);
+
+        $catatan = DB::transaction(function () use ($siswa, $user, $idPenerima, $data, $perilaku) {
+            $catatan = CatatanPenghubung::create([
+                'id_siswa' => $siswa->id_siswa,
+                'id_pengirim' => $user->id_user,
+                'id_penerima' => $idPenerima,
+                'kategori' => $data['kategori'] ?? 'Umum',
+                ...$perilaku->atribut(),
+                'tanggal' => ! empty($data['tanggal']) ? Carbon::parse($data['tanggal']) : now(),
+                'isi_catatan' => $data['isi_catatan'],
+                'status_dibaca' => 'belum_dibaca',
+                'lampiran_nama' => $data['lampiran_nama'] ?? null,
+                'lampiran_ukuran' => $data['lampiran_ukuran'] ?? null,
+            ]);
+
+            $perilaku->lampirkanKe($catatan);
+
+            return $catatan;
+        });
 
         $catatan->load(self::RELASI_CATATAN);
 

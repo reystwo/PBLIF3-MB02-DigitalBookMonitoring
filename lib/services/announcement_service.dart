@@ -98,26 +98,10 @@ class AnnouncementService {
 
   ApiResponse<T> _gagal<T>(ApiResponse<dynamic> res) => ApiResponse<T>(
         success: false,
-        message: res.success ? 'Format respons server tidak sesuai.' : _pesanGagal(res),
+        message: res.success
+            ? 'Format respons server tidak sesuai.'
+            : pesanGagalRamah(res, terlaluBesar: 'Ukuran lampiran terlalu besar untuk server.'),
         statusCode: res.statusCode,
         errors: res.errors,
       );
-
-  /// Pesan yang ramah untuk status umum; pesan server dipakai bila ada.
-  String _pesanGagal(ApiResponse<dynamic> res) {
-    final adaPesanServer = res.message.isNotEmpty && res.message != 'Terjadi kesalahan';
-    switch (res.statusCode) {
-      case 401:
-        return 'Sesi Anda berakhir. Silakan masuk kembali.';
-      case 413:
-        return 'Ukuran lampiran terlalu besar untuk server.';
-      case 403:
-      case 404:
-      case 422:
-        return adaPesanServer ? res.message : 'Permintaan tidak dapat diproses.';
-      default:
-        if (res.statusCode >= 500) return 'Terjadi kesalahan di server. Silakan coba lagi.';
-        return adaPesanServer ? res.message : 'Terjadi kesalahan. Silakan coba lagi.';
-    }
-  }
 }

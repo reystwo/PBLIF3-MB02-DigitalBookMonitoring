@@ -7,6 +7,7 @@ import 'package:digital_book_connect/data/dummy_data.dart';
 import 'package:digital_book_connect/widgets/app_widgets.dart';
 import 'package:digital_book_connect/screens/siswa/daftar_siswa_page.dart';
 import 'package:digital_book_connect/screens/catatan/riwayat_catatan_page.dart';
+import 'package:digital_book_connect/screens/kelas/class_detail_screen.dart';
 import 'package:digital_book_connect/screens/notifikasi/notifikasi_page.dart';
 import 'package:digital_book_connect/screens/pengumuman/teacher_announcement_list_screen.dart';
 import 'package:digital_book_connect/screens/profil/profil_page.dart';
@@ -88,6 +89,9 @@ class _GuruDashboardState extends State<_GuruDashboard> {
   // Diisi dari /dashboard; jangan pakai nama kelas bawaan agar guru
   // yang bukan wali 7A tidak melihat kelas yang salah.
   String _kelasNama = 'Memuat kelas...';
+  // Kelas yang diampu (dari /dashboard); null bila belum menjadi wali kelas
+  int? _idKelas;
+  String? _namaKelasWali;
   final _sekolah = 'SMP Negeri 40 Batam';
   // Hanya aktivitas dari server (bukan data dummy)
   List<Aktivitas> _listAktivitas = const [];
@@ -108,6 +112,8 @@ class _GuruDashboardState extends State<_GuruDashboard> {
           _kelasNama = kelasWali is Map && kelasWali['nama_kelas'] != null
               ? 'Kelas ${kelasWali['nama_kelas']}'
               : 'Belum menjadi wali kelas';
+          _idKelas = kelasWali is Map ? int.tryParse(kelasWali['id_kelas']?.toString() ?? '') : null;
+          _namaKelasWali = kelasWali is Map ? kelasWali['nama_kelas']?.toString() : null;
           if (data['catatan_terbaru'] is List) {
             _listAktivitas = (data['catatan_terbaru'] as List)
                 .whereType<Map<String, dynamic>>()
@@ -151,13 +157,21 @@ class _GuruDashboardState extends State<_GuruDashboard> {
             ),
             const SizedBox(height: 16),
 
-            // Kartu kelas yang diampu
+            // Kartu kelas yang diampu -> detail kelas (jadwal pelajaran + daftar siswa)
             Material(
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
+                key: const Key('kartu-kelas-wali'),
                 borderRadius: BorderRadius.circular(14),
-                onTap: () => widget.onKeTab(1),
+                onTap: () {
+                  final idKelas = _idKelas;
+                  if (idKelas == null) {
+                    widget.onKeTab(1);
+                  } else {
+                    bukaHalaman(context, ClassDetailScreen(idKelas: idKelas, namaKelas: _namaKelasWali));
+                  }
+                },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   child: Row(
@@ -181,7 +195,10 @@ class _GuruDashboardState extends State<_GuruDashboard> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(_sekolah, style: const TextStyle(fontSize: 12.5, color: Colors.white70)),
+                            Text(
+                              _idKelas != null ? '$_sekolah · Lihat jadwal & siswa' : _sekolah,
+                              style: const TextStyle(fontSize: 12.5, color: AppColors.textOnPrimaryMuted),
+                            ),
                           ],
                         ),
                       ),
